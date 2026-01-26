@@ -80,14 +80,14 @@ export default function LoginPage() {
           } else if (meData.user_type === "manager") {
             router.push("/dashboard/manager")
           } else {
-            router.push("/explore")
+            router.push("/dashboard/user")
           }
         } else {
           // Fallback if /me fails
           if (email.startsWith("admin@")) {
             router.push("/dashboard/admin")
           } else if (userType === "user") {
-            router.push("/explore")
+            router.push("/dashboard/user")
           } else {
             router.push("/dashboard/manager")
           }
@@ -146,13 +146,13 @@ export default function LoginPage() {
         } else if (meData.user_type === "manager") {
           router.push("/dashboard/manager")
         } else {
-          router.push("/explore")
+          router.push("/dashboard/user")
         }
       } else {
         if (email.startsWith("admin@")) {
           router.push("/dashboard/admin")
         } else if (userType === "user") {
-          router.push("/explore")
+          router.push("/dashboard/user")
         } else {
           router.push("/dashboard/manager")
         }

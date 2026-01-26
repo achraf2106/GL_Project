@@ -2,13 +2,6 @@
 const nextConfig = {
   output: 'standalone',
 
-  // Turbo moved from experimental to top-level in recent Next.js versions
-  turbo: {
-    rules: {
-      // Add your specific turbo rules here
-    },
-  },
-
   typescript: {
     // Note: It's better to fix errors, but this will get your Vercel build passing
     ignoreBuildErrors: true,
@@ -18,7 +11,7 @@ const nextConfig = {
   // To skip linting, use 'next build --no-lint' in your package.json scripts.
 
   experimental: {
-    // Add other experimental features here if needed, but keep 'turbo' out of this block
+    // Add experimental features here if needed
   },
 
   // Extension support for your dashboard and components
