@@ -1,20 +1,28 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
-  experimental: {
-    turbo: {
-      rules: {
-        // Disable SSR for problematic components
-      },
+
+  // Turbo moved from experimental to top-level in recent Next.js versions
+  turbo: {
+    rules: {
+      // Add your specific turbo rules here
     },
   },
+
   typescript: {
-    ignoreBuildErrors: true,  // Skip TS errors during build
+    // Note: It's better to fix errors, but this will get your Vercel build passing
+    ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,  // Skip ESLint during build
+
+  // Note: 'eslint' configuration is no longer supported here.
+  // To skip linting, use 'next build --no-lint' in your package.json scripts.
+
+  experimental: {
+    // Add other experimental features here if needed, but keep 'turbo' out of this block
   },
-  // Disable static optimization for dashboard pages
+
+  // Extension support for your dashboard and components
   pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
 }
+
 export default nextConfig
