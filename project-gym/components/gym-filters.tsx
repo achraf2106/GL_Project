@@ -2,7 +2,7 @@
 
 import { Search, Filter, X, Clock, Dumbbell, Calendar } from "lucide-react"
 import { useState } from "react"
-import { COURSE_TYPES, DAYS_OF_WEEK } from "@/lib/gym-constants"
+import { COURSE_TYPES, DAYS_OF_WEEK } from "../lib/gym-constants"
 
 interface GymFiltersProps {
     onSearchChange: (query: string) => void
