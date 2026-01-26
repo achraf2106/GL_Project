@@ -2,7 +2,7 @@
 
 import { Search, Filter, X, Clock, Dumbbell, Calendar } from "lucide-react"
 import { useState } from "react"
-import { COURSE_TYPES, DAYS_OF_WEEK } from "../lib/gym-constants"
+import { COURSE_TYPES, DAYS_OF_WEEK, SERVICES_LIST, EQUIPMENT_LIST } from "@/lib/gym-constants"
 
 interface GymFiltersProps {
     onSearchChange: (query: string) => void
@@ -19,8 +19,9 @@ export interface FilterState {
     classTime: string | null
 }
 
-const SERVICES = ["Personal Training", "Group Classes", "Nutrition Consultation", "CrossFit Classes", "Swimming Lessons", "Spa", "Massage"]
-const EQUIPMENT = ["Technogym", "Free Weights", "Cardio Area", "Pool", "Sauna", "CrossFit Rig", "Yoga Studio"]
+// Use a subset of the full lists for the filter UI
+const SERVICES = SERVICES_LIST.slice(0, 7) // Use first 7 services for filter
+const EQUIPMENT = EQUIPMENT_LIST.slice(0, 7) // Use first 7 equipment for filter
 
 export default function GymFilters({ onSearchChange, onFilterChange }: GymFiltersProps) {
     const [isOpen, setIsOpen] = useState(false)

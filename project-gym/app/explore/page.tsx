@@ -3,8 +3,8 @@
 import { useState, useEffect, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { MapPin, Navigation, LogOut, Search, Loader2, User } from "lucide-react"
-import GymList from "@/components/gym-list"
-import GymFilters, { FilterState } from "@/components/gym-filters"
+import GymList from "../../components/gym-list"
+import GymFilters, { FilterState } from "../../components/gym-filters"
 import { Gym } from "@/lib/types"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -13,7 +13,7 @@ import { geocodeAddress } from "@/lib/geocoding"
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
 
-const GymMap = dynamic(() => import("@/components/gym-map"), {
+const GymMap = dynamic(() => import("../../components/gym-map"), {
     ssr: false,
     loading: () => (
         <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-500">
@@ -58,20 +58,6 @@ export default function ExplorePage() {
     })
     const [locationError, setLocationError] = useState<string | null>(null)
 
-    // Check authentication on mount and fetch gyms
-    useEffect(() => {
-        const authStatus = localStorage.getItem("isAuthenticated")
-        if (authStatus === "true") {
-            setIsAuthenticated(true)
-            // Fetch gyms from backend
-            // Fetch gyms from backend
-            fetchGyms()
-        } else {
-            router.push("/login")
-        }
-        setIsLoading(false)
-    }, [router])
-
     // Fetch gyms from backend
     const fetchGyms = async (lat?: number, lng?: number) => {
         try {
@@ -86,12 +72,17 @@ export default function ExplorePage() {
         }
     }
 
-    // Update gyms when user location changes
+    // Check authentication on mount and fetch gyms
     useEffect(() => {
-        if (userLocation) {
+        const authStatus = localStorage.getItem("isAuthenticated")
+        if (authStatus === "true") {
+            setIsAuthenticated(true)
             fetchGyms()
+        } else {
+            router.push("/login")
         }
-    }, [userLocation])    // Get user location on mount
+        setIsLoading(false)
+    }, [router])    // Get user location on mount
     useEffect(() => {
         if ("geolocation" in navigator && isAuthenticated) {
             navigator.geolocation.getCurrentPosition(
@@ -130,7 +121,7 @@ export default function ExplorePage() {
 
         if (result) {
             setUserLocation({ lat: result.lat, lng: result.lng })
-            setAddressQuery(result.displayName) // Update input with full address
+            setAddressQuery(result.display_name || addressQuery) // Update input with full address
         } else {
             setLocationError("Address not found. Please try a different location.")
         }

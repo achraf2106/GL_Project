@@ -78,9 +78,17 @@ async def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
             )
             print("✅ Verification email sent successfully")
         except Exception as email_error:
-            print(f"❌ Email sending failed: {str(email_error)}")
-            print(f"📍 Email error traceback: {traceback.format_exc()}")
-            return {"message": f"User registered! Your verification code is: {verification_code} (Email sending failed)"}
+            error_msg = str(email_error)
+            print(f"⚠️  Email sending failed: {error_msg}")
+            if "SMTP not configured" in error_msg:
+                print("💡 To enable email: Configure SMTP settings in .env file")
+            else:
+                print(f"📍 Email error traceback: {traceback.format_exc()}")
+            return {
+                "message": f"User registered successfully! Your verification code is: {verification_code}",
+                "verification_code": verification_code,
+                "note": "Email sending is disabled. Use the code above to verify your account."
+            }
         
         return {"message": "User registered successfully! Please check your email for the verification code."}
     

@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { MapPin, Mail, Lock, User, ArrowRight, ShieldCheck } from "lucide-react"
 
-const API_URL = "http://localhost:8000"
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
 export default function LoginPage() {
   const searchParams = useSearchParams()

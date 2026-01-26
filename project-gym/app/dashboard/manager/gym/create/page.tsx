@@ -214,8 +214,9 @@ export default function CreateGymPage() {
             const result = await response.json()
             console.log('🟢 Gym created:', result)
 
-            alert('Gym created successfully! 🎉')
+            // Redirect to manager dashboard (not edit page)
             router.push('/dashboard/manager')
+            router.refresh() // Refresh to load the new gym
 
         } catch (err: any) {
             console.error('🔴 Submission error:', err)

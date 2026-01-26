@@ -131,7 +131,7 @@ class GymResponse(BaseModel):
     services: Optional[List[str]] = []   
     distance: Optional[float] = None
     rating: Optional[float] = None
-    reviews: Optional[int] = None
+    reviews: int = 0
     image: Optional[str] = None
     
     class Config:

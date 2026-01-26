@@ -1,0 +1,32 @@
+# Minimal requirements - install these first to avoid build issues
+# FastAPI and server
+fastapi==0.115.0
+uvicorn[standard]==0.31.0
+
+# Database
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.9
+
+# Pydantic - install separately with pre-built wheels
+pydantic-core==2.18.2
+pydantic==2.8.2
+pydantic-settings==2.4.0
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.0
+itsdangerous==2.2.0
+
+# Email
+fastapi-mail==1.4.1
+email-validator==2.2.0
+
+# HTTP client for geocoding
+httpx==0.27.2
+
+# Cloudinary for image storage
+cloudinary==1.41.0
+
+# Environment variables
+python-dotenv==1.0.1

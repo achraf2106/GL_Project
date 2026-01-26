@@ -6,17 +6,7 @@ import Link from "next/link"
 import { ChevronLeft, Save, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-
-// Add these constants back
-const EQUIPMENT_LIST = [
-  "Weights", "Cardio", "Yoga", "Pool", "Sauna", "CrossFit", 
-  "Boxing", "Pilates", "Steam Room", "Basketball Court",
-]
-
-const SERVICES_LIST = [
-  "Personal Training", "Group Classes", "Nutrition Consultation", 
-  "Physiotherapy", "Childcare", "Lockers",
-]
+import { EQUIPMENT_LIST, SERVICES_LIST } from "@/lib/gym-constants"
 
 export default function EditGymPage() {
   const router = useRouter()
@@ -143,14 +133,32 @@ export default function EditGymPage() {
       // SAVE EQUIPMENT to DATABASE
       if (savedGymId) {
         try {
+          // Clear existing equipment first (if updating)
+          if (gymId) {
+            const existingEquipment = await api.getGymEquipment(savedGymId)
+            for (const eq of existingEquipment) {
+              try {
+                const equipmentId = eq.id || eq.equipment_id
+                const response = await api.delete(`/equipment/${equipmentId}`)
+                if (!response.ok) {
+                  console.warn("Failed to delete equipment:", equipmentId)
+                }
+              } catch (e) {
+                console.warn("Failed to delete equipment:", e)
+              }
+            }
+          }
           
           // Add new equipment
           for (const item of formData.equipment) {
-            await api.addEquipment(savedGymId, {
+            const response = await api.post(`/equipment/gyms/${savedGymId}/equipment`, {
               name: item,
               category: "general",
               description: item
             })
+            if (!response.ok) {
+              console.warn("Failed to add equipment:", item)
+            }
           }
         } catch (error) {
           console.error("Equipment update failed:", error)
@@ -179,6 +187,9 @@ export default function EditGymPage() {
       toast.warning("Gym saved but services update failed")
     }}
 
+      // Redirect to dashboard after successful save
+      toast.success("Gym saved successfully!")
+      router.push('/dashboard/manager')
       router.refresh()
 
     } catch (error: any) {
@@ -332,9 +343,22 @@ export default function EditGymPage() {
                 Cancel
               </button>
             </Link>
-            <button className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors">
-              <Save className="w-5 h-5" />
-              Save Changes
+            <button 
+              onClick={handleSave}
+              disabled={saving}
+              className="flex-1 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-500/50 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-5 h-5" />
+                  Save Changes
+                </>
+              )}
             </button>
           </div>
         </div>

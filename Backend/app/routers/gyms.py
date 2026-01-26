@@ -65,13 +65,36 @@ def search_gyms(
     # Get all matching gyms
     all_gyms = query.all()
     
-    # Filter by distance
+    # Filter by distance and format response
     nearby_gyms = []
     for gym in all_gyms:
         distance = calculate_distance(lat, lng, gym.latitude, gym.longitude)
         if distance <= radius:
-            # Add distance to gym object (temporary attribute)
-            gym.distance = distance
+            # Get equipment as list of strings
+            equipment_list = db.query(Equipment).filter(Equipment.gym_id == gym.id).all()
+            equipment_names = [eq.name for eq in equipment_list]
+            
+            # Get services as list of strings
+            services_list = db.query(Services).filter(Services.gym_id == gym.id).all()
+            services_names = [svc.name for svc in services_list]
+            
+            # Get reviews count and rating
+            reviews = db.query(Review).filter(Review.gym_id == gym.id).all()
+            reviews_count = len(reviews)
+            rating_value = (sum(r.rating for r in reviews) / len(reviews)) if reviews else 0
+            
+            # Get first photo
+            photo = db.query(Photo).filter(Photo.gym_id == gym.id).first()
+            image_url = photo.url if photo else None
+            
+            # Directly set in __dict__ to bypass SQLAlchemy's relationship descriptor
+            gym.__dict__['equipment'] = equipment_names
+            gym.__dict__['services'] = services_names
+            gym.__dict__['reviews'] = reviews_count
+            gym.__dict__['rating'] = rating_value
+            gym.__dict__['image'] = image_url
+            gym.__dict__['distance'] = distance
+            
             nearby_gyms.append(gym)
     
     # Sort by distance
@@ -79,22 +102,11 @@ def search_gyms(
     
     # Apply pagination
     return nearby_gyms[skip:skip + limit]
-    
-    reviews = db.query(Review).filter(Review.gym_id == gym.id).all()
-
-    gym.reviews = len(reviews)
-    gym.rating = (
-     sum(r.rating for r in reviews) / len(reviews)
-     if reviews else 0
-    )
-
-    photo = db.query(Photo).filter(Photo.gym_id == gym.id).first()
-    gym.image = photo.url if photo else None
 
 
 
 
-@router.get("/{gym_id}", response_model=GymDetailResponse)
+@router.put("/{gym_id}", response_model=GymDetailResponse)
 def get_gym(gym_id: int, db: Session = Depends(get_db)):
     """Get detailed information about a specific gym"""
     gym = db.query(Gym).filter(Gym.id == gym_id).first()
@@ -107,15 +119,21 @@ def get_gym(gym_id: int, db: Session = Depends(get_db)):
     
     #  Add equipment and services arrays
     equipment_list = db.query(Equipment).filter(Equipment.gym_id == gym_id).all()
-    gym.equipment = [eq.name for eq in equipment_list]
+    equipment_names = [eq.name for eq in equipment_list]
     
     services_list = db.query(Services).filter(Services.gym_id == gym_id).all()
-    gym.services = [svc.name for svc in services_list]
+    services_names = [svc.name for svc in services_list]
     
     # Add reviews count and rating
     reviews = db.query(Review).filter(Review.gym_id == gym_id).all()
-    gym.reviews = len(reviews)
-    gym.rating = (sum(r.rating for r in reviews) / len(reviews)) if reviews else 0
+    reviews_count = len(reviews)
+    rating_value = (sum(r.rating for r in reviews) / len(reviews)) if reviews else 0
+    
+    # Directly set in __dict__ to bypass SQLAlchemy's relationship descriptor
+    gym.__dict__['equipment'] = equipment_names
+    gym.__dict__['services'] = services_names
+    gym.__dict__['reviews'] = reviews_count
+    gym.__dict__['rating'] = rating_value
     
     return gym
 
@@ -130,12 +148,17 @@ def get_my_gyms(
     #  Add equipment and services for each gym
     for gym in gyms:
         equipment_list = db.query(Equipment).filter(Equipment.gym_id == gym.id).all()
-        gym.equipment = [eq.name for eq in equipment_list]
+        equipment_names = [eq.name for eq in equipment_list]
         
         services_list = db.query(Services).filter(Services.gym_id == gym.id).all()
-        gym.services = [svc.name for svc in services_list]
-    
+        services_names = [svc.name for svc in services_list]
+        
+        # Directly set in __dict__ to bypass SQLAlchemy's relationship descriptor
+        gym.__dict__['equipment'] = equipment_names
+        gym.__dict__['services'] = services_names
+        gym.__dict__['reviews'] = len(gym.reviews)
     return gyms
+
 @router.get("/", response_model=List[GymResponse])
 def get_all_gyms(
     skip: int = 0,
@@ -148,22 +171,28 @@ def get_all_gyms(
     
     for gym in gyms:
         reviews = db.query(Review).filter(Review.gym_id == gym.id).all()
-        gym.reviews_count = len(reviews)
-        gym.rating = (sum(r.rating for r in reviews) / len(reviews)) if reviews else 0
+        reviews_count = len(reviews)
+        rating_value = (sum(r.rating for r in reviews) / len(reviews)) if reviews else 0
         
         # Get first photo
         photo = db.query(Photo).filter(Photo.gym_id == gym.id).first()
-        gym.image = photo.url if photo else None
+        image_url = photo.url if photo else None
         
         # Get equipment as list of strings
         equipment_list = db.query(Equipment).filter(Equipment.gym_id == gym.id).all()
-        gym.equipment = [eq.name for eq in equipment_list]
+        equipment_names = [eq.name for eq in equipment_list]
         
         # Get services as list of strings
         services_list = db.query(Services).filter(Services.gym_id == gym.id).all()
-        gym.services = [svc.name for svc in services_list]
+        services_names = [svc.name for svc in services_list]
         
-        gym.distance = 0  # Placeholder
+        # Directly set in __dict__ to bypass SQLAlchemy's relationship descriptor
+        gym.__dict__['reviews'] = reviews_count
+        gym.__dict__['rating'] = rating_value
+        gym.__dict__['image'] = image_url
+        gym.__dict__['equipment'] = equipment_names
+        gym.__dict__['services'] = services_names
+        gym.__dict__['distance'] = 0
     
     return gyms
 
@@ -211,6 +240,24 @@ def create_gym(
         
         db.commit()
         db.refresh(new_gym)
+        
+        # Format response to match GymResponse schema
+        # Get equipment as list of strings
+        equipment_list = db.query(Equipment).filter(Equipment.gym_id == new_gym.id).all()
+        equipment_names = [eq.name for eq in equipment_list]
+        
+        # Get services as list of strings
+        services_list = db.query(Services).filter(Services.gym_id == new_gym.id).all()
+        services_names = [svc.name for svc in services_list]
+        
+        # Directly set in __dict__ to bypass SQLAlchemy's relationship descriptor
+        # Set reviews count (new gym has no reviews yet)
+        new_gym.__dict__['equipment'] = equipment_names
+        new_gym.__dict__['services'] = services_names
+        new_gym.__dict__['reviews'] = 0
+        new_gym.__dict__['rating'] = 0.0
+        new_gym.__dict__['image'] = None
+        new_gym.__dict__['distance'] = None
         
         print(f"🟢 Gym fully created!")
         return new_gym

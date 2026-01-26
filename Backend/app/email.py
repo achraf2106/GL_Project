@@ -19,6 +19,13 @@ conf = ConnectionConfig(
 async def send_verification_email(email: EmailStr, code: str, username: str):
     """Send email verification code"""
     
+    # Check if SMTP is configured (not using placeholder values)
+    if (settings.SMTP_USER == "your_email@gmail.com" or 
+        settings.SMTP_PASSWORD == "your_app_password_here" or
+        settings.EMAIL_FROM == "your_email@gmail.com"):
+        print("⚠️  SMTP not configured - skipping email send. Verification code:", code)
+        raise Exception("SMTP not configured - email sending disabled in development mode")
+    
     html_body = f"""
     <!DOCTYPE html>
     <html>
