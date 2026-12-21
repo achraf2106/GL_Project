@@ -1,21 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  // Keep the default Next.js output for Vercel.
+  // No need for standalone output here.
 
   typescript: {
-    // Note: It's better to fix errors, but this will get your Vercel build passing
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
 
-  // Note: 'eslint' configuration is no longer supported here.
-  // To skip linting, use 'next build --no-lint' in your package.json scripts.
-
-  experimental: {
-    // Add experimental features here if needed
-  },
-
-  // Extension support for your dashboard and components
-  pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
+  pageExtensions: ["tsx", "ts", "jsx", "js"],
 }
 
 export default nextConfig
